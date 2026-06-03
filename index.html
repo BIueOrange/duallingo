@@ -36,7 +36,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 /* Tabs */
 .tabs { display: flex; gap: 4px; background: var(--card-bg); border-radius: var(--radius); padding: 4px; margin-bottom: 20px; box-shadow: var(--shadow); }
 .tab-btn { flex: 1; padding: 10px 16px; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: all 0.2s; }
-.tab-btn.active { background: var(--primary); color: #fff; }
+.tab-btn.active { background: var(--primary, #4a90d9); color: #fff; }
 .tab-btn:hover:not(.active) { background: #f0f0eb; }
 
 .tab-panel { display: none; }
@@ -46,25 +46,25 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 .practice-area { background: var(--card-bg); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); }
 
 .toolbar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; align-items: center; }
-.toolbar select, .toolbar button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: var(--card-bg); cursor: pointer; }
+.toolbar select, .toolbar button { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: var(--card-bg); cursor: pointer; height: 36px; }
 .toolbar select:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
-.direction-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--primary); }
+.direction-toggle { display: flex; border-radius: 8px; overflow: hidden; border: 2px solid var(--primary, #4a90d9); }
 .dir-btn { padding: 7px 16px; border: none; background: transparent; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); transition: all 0.2s; border-radius: 0; }
-.dir-btn.active { background: var(--primary); color: #fff; }
+.dir-btn.active { background: var(--primary, #4a90d9); color: #fff; }
 .dir-btn:hover:not(.active) { background: #e8f0fe; }
 
 .sentence-card { background: linear-gradient(135deg, #fafaf7 0%, #f0f0eb 100%); border: 2px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; position: relative; }
 .sentence-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600; }
 .sentence-text { font-size: 22px; font-weight: 600; line-height: 1.5; letter-spacing: 0.5px; }
-.category-tag { position: absolute; top: 12px; right: 16px; font-size: 11px; padding: 3px 10px; border-radius: 12px; background: var(--primary); color: #fff; }
+.category-tag { position: absolute; top: 12px; right: 16px; font-size: 11px; padding: 3px 10px; border-radius: 12px; background: var(--primary, #4a90d9); color: #fff; }
 
 .translation-input { width: 100%; min-height: 140px; padding: 16px; border: 2px solid var(--border); border-radius: var(--radius); font-size: 16px; line-height: 1.6; resize: vertical; font-family: inherit; transition: border-color 0.2s; }
 .translation-input:focus { outline: none; border-color: var(--primary); }
 
 .action-bar { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
 .btn { padding: 10px 20px; border: none; border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-primary:hover { background: var(--primary-hover); }
+.btn-primary { background: var(--primary, #4a90d9); color: #2c2c2c; }
+.btn-primary:hover { background: var(--primary-hover, #357abd); color: #fff; }
 .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-outline { background: var(--card-bg); border: 2px solid var(--border); color: var(--text); }
 .btn-outline:hover { background: #f0f0eb; }
@@ -135,17 +135,18 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 /* Error Notebook */
 .error-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
 .error-toolbar select { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: var(--card-bg); cursor: pointer; color: var(--text); }
-.error-table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
-.error-table th { text-align: left; padding: 10px 14px; background: var(--card-bg); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); border-bottom: 2px solid var(--border); }
-.error-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
-.error-table tr:hover td { background: var(--bg); }
-.error-table .ecol-cat { width: 1%; white-space: nowrap; }
-.error-table .ecol-src, .error-table .ecol-user { max-width: 0; }
-.error-table .ecol-score { width: 1%; white-space: nowrap; text-align: center; font-weight: 700; }
-.error-table .ecol-date { width: 1%; white-space: nowrap; color: var(--text-secondary); font-size: 12px; }
-.error-table .ecol-act { width: 64px; min-width: 64px; }
-.error-table .ecol-act .btn { padding: 4px 6px; font-size: 16px; line-height: 1; min-height: 24px; display: flex; align-items: center; justify-content: center; }
-.etd-wrap { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.error-card { background: var(--card-bg); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 10px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); transition: box-shadow 0.2s; }
+.error-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.error-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.error-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
+.error-card .ec-score { font-size: 18px; font-weight: 700; }
+.error-card .ec-source { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: var(--bg); border-radius: 6px; margin-bottom: 6px; }
+.error-card .ec-user { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: #fff5f5; border-radius: 6px; color: var(--error); }
+:root[data-theme="dark"] .error-card .ec-user { background: #3e1515; }
+.error-card .ec-arrow { color: var(--text-secondary); font-size: 13px; padding: 2px 12px; }
+.error-card .ec-actions { margin-left: auto; display: flex; gap: 4px; }
+.ec-dir-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #f0f0eb; color: var(--text-secondary); white-space: nowrap; }
+:root[data-theme="dark"] .ec-dir-badge { background: #3a3a3a; }
 
 /* Error Detail Overlay */
 .error-detail-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; }
@@ -181,8 +182,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   .app-header { padding: 0 12px; height: 48px; }
   .app-header h1 { font-size: 15px; }
   .practice-area { padding: 16px; border-radius: 8px; }
-  .tabs { margin-bottom: 10px; padding: 3px; }
-  .tab-btn { padding: 8px 10px; font-size: 12px; }
+  .tabs { margin-bottom: 10px; padding: 3px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tab-btn { padding: 8px 6px; font-size: 11px; flex-shrink: 0; white-space: nowrap; }
   .sentence-card { padding: 16px; }
   .sentence-text { font-size: 17px; }
   .category-tag { top: 8px; right: 8px; font-size: 10px; padding: 2px 8px; }
@@ -195,9 +196,9 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   .stat-number { font-size: 28px; }
   .comp-score { font-size: 22px; }
   .error-detail-card { padding: 16px; max-width: 95%; }
-  .error-table th, .error-table td { padding: 6px 8px; font-size: 12px; }
-  .ecol-act { width: 48px; min-width: 48px; }
-  .ecol-act .btn { padding: 2px 4px; font-size: 14px; min-height: 20px; }
+  .error-card { padding: 12px; }
+  .error-card .ec-source, .error-card .ec-user { font-size: 13px; padding: 6px 10px; }
+  .error-card-header { gap: 6px; font-size: 11px; }
   .analysis-overview { gap: 8px; }
   .analysis-stat { padding: 10px 12px; }
 }
@@ -218,6 +219,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   :root:not([data-theme="light"]) .chip-miss { background: #5d4e00; border-color: #9e8d00; color: #fff9c4; }
   :root:not([data-theme="light"]) .tab-btn:hover:not(.active) { background: #333; }
   :root:not([data-theme="light"]) .btn-outline:hover { background: #333; }
+  :root:not([data-theme="light"]) .btn-primary { color: #fff; }
   :root:not([data-theme="light"]) .btn-ghost:hover { background: #333; }
   :root:not([data-theme="light"]) .dir-btn:hover:not(.active) { background: #1a3a5c; }
   :root:not([data-theme="light"]) .grammar-panel { background: #2a2a2a; }
@@ -225,8 +227,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
   :root:not([data-theme="light"]) .issue-warn { background: #3e3000; }
   :root:not([data-theme="light"]) .issue-info { background: #152a3e; }
   :root:not([data-theme="light"]) .ai-better { background: #1a3a1a; }
-  :root:not([data-theme="light"]) .error-table tr:hover td { background: #2a2a2a; }
-  :root:not([data-theme="light"]) .error-table th { background: #2a2a2a; }
+  :root:not([data-theme="light"]) .error-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.5); }
   :root:not([data-theme="light"]) .error-detail-card .detail-src { background: #2a2a2a; }
   :root:not([data-theme="light"]) .analysis-stat { background: #2a2a2a; }
   :root:not([data-theme="light"]) .error-type-item { background: #2a2a2a; }
@@ -253,6 +254,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 :root[data-theme="dark"] .chip-miss { background: #5d4e00; border-color: #9e8d00; color: #fff9c4; }
 :root[data-theme="dark"] .tab-btn:hover:not(.active) { background: #333; }
 :root[data-theme="dark"] .btn-outline:hover { background: #333; }
+:root[data-theme="dark"] .btn-primary { color: #fff; }
 :root[data-theme="dark"] .btn-ghost:hover { background: #333; }
 :root[data-theme="dark"] .dir-btn:hover:not(.active) { background: #1a3a5c; }
 :root[data-theme="dark"] .grammar-panel { background: #2a2a2a; }
@@ -263,8 +265,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 :root[data-theme="dark"] .comp-score.high { color: #69f0ae; }
 :root[data-theme="dark"] .comp-score.mid { color: #ffab40; }
 :root[data-theme="dark"] .comp-score.low { color: #ff5252; }
-:root[data-theme="dark"] .error-table tr:hover td { background: #2a2a2a; }
-:root[data-theme="dark"] .error-table th { background: #2a2a2a; }
+:root[data-theme="dark"] .error-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,0.5); }
 :root[data-theme="dark"] .error-detail-card .detail-src { background: #2a2a2a; }
 :root[data-theme="dark"] .analysis-stat { background: #2a2a2a; }
 :root[data-theme="dark"] .error-type-item { background: #2a2a2a; }
@@ -283,6 +284,20 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 :root[data-theme="dark"] .grammar-badge { background: #444 !important; }
 :root[data-theme="dark"] .cat-badge { background: #1a3a5c; color: #90caf9; }
 :root[data-theme="dark"] .toast { background: #555; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.review-progress { font-size: 14px; font-weight: 600; color: var(--primary); padding: 4px 0; }
+.review-progress span { font-size: 16px; }
+
+.vocab-toolbar { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.vocab-toolbar select { padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 13px; background: var(--card-bg); cursor: pointer; color: var(--text); }
+.vocab-card { background: var(--card-bg); border-radius: var(--radius); padding: 16px; margin-bottom: 10px; box-shadow: var(--shadow); border-left: 4px solid var(--primary); }
+.vocab-word { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.vocab-error-line { font-size: 13px; line-height: 1.6; margin: 6px 0; }
+.vocab-error-line .wrong { color: var(--error); text-decoration: line-through; }
+.vocab-error-line .correct { color: var(--success); font-weight: 600; }
+.vocab-context { font-size: 12px; color: var(--text-secondary); font-style: italic; margin-top: 8px; padding: 8px 12px; background: var(--bg); border-radius: 6px; }
+.vocab-meta { font-size: 11px; color: var(--text-secondary); margin-top: 6px; display: flex; gap: 12px; }
+:root[data-theme="dark"] .vocab-context { background: #1a1a1a; }
+
 .toggle-switch { position: relative; display: inline-block; width: 44px; height: 24px; }
 .toggle-switch input { opacity: 0; width: 0; height: 0; }
 .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #ccc; border-radius: 24px; transition: 0.2s; }
@@ -312,25 +327,22 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 <div class="container">
   <!-- Tabs -->
   <div class="tabs">
-    <button class="tab-btn active" data-tab="practice">&#x270D;&#xFE0F; 翻译练习</button>
-    <button class="tab-btn" data-tab="errors">&#x1F4D3; 错题本</button>
-    <button class="tab-btn" data-tab="stats">&#x1F4CA; 练习统计</button>
+    <button class="tab-btn active" data-tab="learn" data-mode="learn">学新</button>
+    <button class="tab-btn" data-tab="learn" data-mode="review">复习</button>
+    <button class="tab-btn" data-tab="vocab">单词</button>
+    <button class="tab-btn" data-tab="errors">错题</button>
+    <button class="tab-btn" data-tab="stats">统计</button>
   </div>
 
-  <!-- Practice Panel -->
-  <div class="tab-panel active" id="panel-practice">
+  <!-- Learn/Review Panel (shared) -->
+  <div class="tab-panel active" id="panel-learn">
     <div class="practice-area">
-      <div class="toolbar">
+      <!-- Learn mode toolbar -->
+      <div class="toolbar" id="learnToolbar">
         <div class="direction-toggle" id="directionToggle">
           <button class="dir-btn active" data-dir="cn2en">中译英</button>
           <button class="dir-btn" data-dir="en2cn">英译中</button>
         </div>
-        <select id="difficultySelect">
-          <option value="random">随机难度</option>
-          <option value="easy">简单</option>
-          <option value="medium">中等</option>
-          <option value="hard">困难</option>
-        </select>
         <select id="categorySelect">
           <option value="random">随机分类</option>
           <option value="ielts">雅思</option>
@@ -339,8 +351,27 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
           <option value="daily">日常会话</option>
           <option value="academic">学术</option>
         </select>
-        <button class="btn btn-primary btn-small" id="generateBtn" onclick="getNextQuestion()">&#x1F3B2; 生成题目</button>
-        <button class="btn btn-outline btn-small" id="nextBtn" onclick="nextQuestion()">下一题 &#x25B6;</button>
+        <select id="difficultySelect">
+          <option value="random">随机难度</option>
+          <option value="easy">简单</option>
+          <option value="medium">中等</option>
+          <option value="hard">困难</option>
+        </select>
+        <button class="btn btn-primary btn-small" id="generateBtn" onclick="getNextQuestion()">生成题目</button>
+      </div>
+      <!-- Review mode toolbar -->
+      <div class="toolbar" id="reviewToolbar" style="display:none;">
+        <span class="review-progress"><span id="reviewDone">0</span> / <span id="reviewTotal">0</span> 待复习</span>
+        <select id="reviewCategoryFilter" onchange="loadReviewSession()">
+          <option value="all">全部分类</option>
+          <option value="ielts">雅思</option>
+          <option value="cet">四六级</option>
+          <option value="kaoyan">考研</option>
+          <option value="daily">日常会话</option>
+          <option value="academic">学术</option>
+        </select>
+        <button class="btn btn-outline btn-small" id="reviewNextBtn" onclick="nextReviewItem()">下一题</button>
+        <button class="btn btn-ghost btn-small" onclick="skipReviewItem()" style="color:var(--warning);">跳过</button>
       </div>
 
       <div class="sentence-card" id="sentenceCard">
@@ -393,12 +424,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
       <button class="btn btn-outline btn-small" onclick="analyzeWeakAreas()" id="analyzeBtn">&#x1F9E0; AI 分析薄弱点</button>
       <button class="btn btn-ghost btn-small" onclick="clearErrorNotebook()" style="color:var(--error);margin-left:auto;">清空错题本</button>
     </div>
-    <div style="overflow-x:auto;">
-      <table class="error-table" id="errorTable">
-        <thead><tr><th class="ecol-cat">分类</th><th class="ecol-src">原句</th><th class="ecol-user">你的翻译</th><th class="ecol-score">得分</th><th class="ecol-date">日期</th><th class="ecol-act">操作</th></tr></thead>
-        <tbody id="errorTableBody"></tbody>
-      </table>
-    </div>
+    <div id="errorCardList"></div>
     <p style="margin-top:8px;font-size:11px;color:var(--text-secondary);">共 <span id="errorCount">0</span> 条错题</p>
     <div class="analysis-card" id="analysisPanel" style="display:none;"></div>
   </div>
@@ -408,8 +434,10 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
     <div class="stats-grid">
       <div class="stat-card"><div class="stat-number" id="statToday">0</div><div class="stat-label">今日练习</div></div>
       <div class="stat-card"><div class="stat-number" id="statTotal">0</div><div class="stat-label">总计完成</div></div>
-      <div class="stat-card"><div class="stat-number" id="statErrorCount">0</div><div class="stat-label">错题本数</div></div>
-      <div class="stat-card"><div class="stat-number" id="statErrorAvg">-</div><div class="stat-label">错题均分</div></div>
+      <div class="stat-card"><div class="stat-number" id="statSRSCount">0</div><div class="stat-label">复习库</div></div>
+      <div class="stat-card"><div class="stat-number" id="statTodayDue">0</div><div class="stat-label">今日待复习</div></div>
+      <div class="stat-card"><div class="stat-number" id="statErrorCount">0</div><div class="stat-label">错题本</div></div>
+      <div class="stat-card"><div class="stat-number" id="statVocabCount">0</div><div class="stat-label">单词本</div></div>
     </div>
     <br>
     <div class="weekly-chart" style="margin-top:16px;">
@@ -431,6 +459,19 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
     <br>
     <button class="btn btn-outline btn-small" onclick="clearStats()" style="color:var(--error)">清除所有统计数据</button>
   </div>
+
+  <!-- Vocab Panel -->
+  <div class="tab-panel" id="panel-vocab">
+    <div class="vocab-toolbar">
+      <select id="vocabSort" onchange="renderVocabNotebook()">
+        <option value="recent">最近添加</option>
+        <option value="frequent">按频次</option>
+      </select>
+      <button class="btn btn-outline btn-small" onclick="rebuildVocab()">重新提取</button>
+    </div>
+    <div id="vocabList"></div>
+    <p style="margin-top:8px;font-size:11px;color:var(--text-secondary);">共 <span id="vocabCount">0</span> 个单词</p>
+  </div>
 </div>
 
 <!-- Error Detail Overlay -->
@@ -448,15 +489,23 @@ const STORAGE_KEY_ERRORS = 'duallingo_error_notebook';
 const STORAGE_KEY_CACHE = 'duallingo_generated_cache';
 const STORAGE_KEY_ANALYSIS = 'duallingo_weak_analysis';
 const STORAGE_KEY_CUR_Q = 'duallingo_current_question';
+const STORAGE_KEY_SRS = 'duallingo_srs_pool';
+const STORAGE_KEY_VOCAB = 'duallingo_vocab_notebook';
+const STORAGE_KEY_MIGRATED = 'duallingo_srs_migrated_v2';
 
 // ========== STATE ==========
 let currentQuestion = null;
 let generatedQuestions = [];
 let errorNotebook = [];
 let weakAnalysis = null;
-let pendingErrorId = null;
 let stats = { totalCompleted: 0, dailyCounts: {} };
 let direction = 'cn2en';
+let practiceMode = 'learn';
+let srsPool = [];
+let vocabNotebook = [];
+let reviewQueue = [];
+let reviewIndex = 0;
+let currentSRSItem = null;
 
 // ========== INIT ==========
 function init() {
@@ -466,21 +515,56 @@ function init() {
     loadErrorNotebook();
     loadStats();
     loadWeakAnalysis();
+    loadSRSPool();
+    loadVocabNotebook();
+    // Auto-build vocab from existing errors on first load
+    if (vocabNotebook.length === 0 && errorNotebook.length > 0) rebuildVocab();
+    migrateToSRS();
+    // Save initial learn-mode question so tab switching doesn't lose it
+    if (currentQuestion && practiceMode === 'learn') learnModeQuestion = { ...currentQuestion };
     renderPractice();
     renderStats();
     renderErrorNotebook();
     window.addEventListener('resize', autoFitStatsGrid);
   } catch (e) {
     console.error('Init error:', e);
-    localStorage.removeItem(STORAGE_KEY_STATS);
-    localStorage.removeItem(STORAGE_KEY_ERRORS);
-    localStorage.removeItem(STORAGE_KEY_CACHE);
-    localStorage.removeItem(STORAGE_KEY_CUR_Q);
+    // Only clear corrupted keys, don't wipe all data
+    try {
+      if (localStorage.getItem(STORAGE_KEY_STATS)) { JSON.parse(localStorage.getItem(STORAGE_KEY_STATS)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_STATS); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_ERRORS)) { JSON.parse(localStorage.getItem(STORAGE_KEY_ERRORS)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_ERRORS); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_CACHE)) { JSON.parse(localStorage.getItem(STORAGE_KEY_CACHE)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_CACHE); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_CUR_Q)) { JSON.parse(localStorage.getItem(STORAGE_KEY_CUR_Q)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_CUR_Q); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_ANALYSIS)) { JSON.parse(localStorage.getItem(STORAGE_KEY_ANALYSIS)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_ANALYSIS); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_SRS)) { JSON.parse(localStorage.getItem(STORAGE_KEY_SRS)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_SRS); }
+    try {
+      if (localStorage.getItem(STORAGE_KEY_VOCAB)) { JSON.parse(localStorage.getItem(STORAGE_KEY_VOCAB)); }
+    } catch (_) { localStorage.removeItem(STORAGE_KEY_VOCAB); }
+    // Reload with cleaned storage
     currentQuestion = null;
     generatedQuestions = [];
     errorNotebook = [];
+    srsPool = [];
+    vocabNotebook = [];
     stats = defaultStats();
-    saveStats();
+    weakAnalysis = null;
+    loadCurrentQuestion();
+    loadGeneratedCache();
+    loadErrorNotebook();
+    loadStats();
+    loadSRSPool();
+    loadVocabNotebook();
+    loadWeakAnalysis();
     renderPractice();
     renderStats();
     renderErrorNotebook();
@@ -493,9 +577,15 @@ function init() {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      // Set practice mode for learn/review tabs
+      if (btn.dataset.mode) {
+        practiceMode = btn.dataset.mode;
+        switchPracticeMode();
+      }
       try {
         if (btn.dataset.tab === 'stats') { renderStats(); }
         if (btn.dataset.tab === 'errors') renderErrorNotebook();
+        if (btn.dataset.tab === 'vocab') renderVocabNotebook();
       } catch (e) { console.error('Tab render error:', e); }
     });
   });
@@ -519,6 +609,28 @@ function init() {
   });
 }
 
+let learnModeQuestion = null; // preserved across tab switches
+
+function switchPracticeMode() {
+  const learnTb = document.getElementById('learnToolbar');
+  const reviewTb = document.getElementById('reviewToolbar');
+  if (practiceMode === 'learn') {
+    if (learnTb) learnTb.style.display = '';
+    if (reviewTb) reviewTb.style.display = 'none';
+    // Restore learn-mode question if available, otherwise keep currentQuestion
+    if (learnModeQuestion) { currentQuestion = learnModeQuestion; }
+    renderPractice();
+  } else {
+    if (learnTb) learnTb.style.display = 'none';
+    if (reviewTb) reviewTb.style.display = '';
+    // Save learn-mode question before review overrides it
+    if (currentQuestion && (!currentQuestion.fromError || currentQuestion.chinese)) {
+      learnModeQuestion = { ...currentQuestion };
+    }
+    loadReviewSession();
+  }
+}
+
 // ========== QUESTION STATE ==========
 function loadCurrentQuestion() {
   try {
@@ -529,6 +641,7 @@ function loadCurrentQuestion() {
 
 function saveCurrentQuestion() {
   if (currentQuestion) {
+    if (practiceMode === 'learn') learnModeQuestion = { ...currentQuestion };
     localStorage.setItem(STORAGE_KEY_CUR_Q, JSON.stringify(currentQuestion));
   } else {
     localStorage.removeItem(STORAGE_KEY_CUR_Q);
@@ -579,18 +692,26 @@ function resetCacheWeights() {
 function pickQuestion() {
   updateErrorWeights();
 
+  // Read current filters
+  const catFilter = document.getElementById('categorySelect')?.value || 'random';
+  const diffFilter = document.getElementById('difficultySelect')?.value || 'random';
+
   // Build candidate pool: cache + matching error entries
   const candidates = [];
 
   for (const q of generatedQuestions) {
     if (q.weight === undefined) q.weight = 1.0;
+    if (catFilter !== 'random' && q.category !== catFilter) continue;
+    if (diffFilter !== 'random' && q.difficulty !== diffFilter) continue;
     candidates.push({ question: q, source: 'cache', ref: q });
   }
 
   for (const e of errorNotebook) {
     if (e.weight === undefined) e.weight = 0;
-    if (e.weight < 0.15) continue; // skip near-zero weights
-    if (e.direction !== direction) continue; // direction must match
+    if (e.weight < 0.15) continue;
+    if (e.direction !== direction) continue;
+    if (catFilter !== 'random' && e.category !== catFilter) continue;
+    if (diffFilter !== 'random' && e.difficulty !== diffFilter) continue;
     candidates.push({
       question: {
         chinese: direction === 'cn2en' ? e.sourceText : e.referenceAnswer,
@@ -634,117 +755,60 @@ function pickQuestion() {
 
 // ========== QUESTION GENERATION ==========
 function buildGenerationPrompt(difficulty, category, dir) {
-  const isEn2cn = dir === 'en2cn';
+  const dirLabel = dir === 'en2cn' ? 'en2zh' : 'zh2en';
+  const diffLabel = difficulty === 'easy' ? 'easy (高中/CET4基础)' :
+                    difficulty === 'hard' ? 'hard (考研英语/英语专业)' :
+                    difficulty === 'medium' ? 'medium (CET6水平)' : 'medium (CET6水平)';
+  const wordRange = difficulty === 'easy' ? '15~30词' :
+                    difficulty === 'hard' ? '60~120词' : '30~60词';
 
-  // Rich exam personas with style, structure, and domain guidance
-  const personas = {
-    ielts: {
-      role: '你是雅思考试出题人。',
-      style: isEn2cn
-        ? '英文：正式议论文风格，常用被动语态、名词化结构（如 the implementation of...）、数据描述（a significant proportion of...）。句型多样——强调句、倒装句、非限制性定语从句。词汇以雅思学术词表（AWL）为主。英文句子信息密度高但逻辑清晰。中文参考翻译需准确传达英文的逻辑层次和正式语气。'
-        : '中文：正式论述风格，多用抽象名词（现象、趋势、影响）和正式表达。句子结构严谨、层次分明。英文参考翻译需用地道的学术英语——被动语态、名词化、学术词汇。',
-      topics: '社会、教育、科技、环境、全球化、公共政策等雅思常见话题领域，选择具体且有新意的切入点'
-    },
-    cet: {
-      role: '你是大学英语四六级考试出题人。',
-      style: isEn2cn
-        ? '英文：介于正式与口语之间，自然流畅。多用复合句（状语从句、宾语从句）。词汇为四六级核心词汇。话题贴近中国大学生活和社会热点。英文原文不要有生僻词，但要考察对长句结构和地道表达的理解能力。'
-        : '中文：流畅自然的现代汉语，可以包含成语、四字格、中国特色表达（如"应试教育""共享经济"等）。句子20-50字，有适度的复杂度。英文参考翻译需用四六级核心词汇和复合句。',
-      topics: '校园生活、社会现象、传统文化、科技应用、职业发展、旅游交流等大学生熟悉的话题'
-    },
-    kaoyan: {
-      role: '你是考研英语科目出题人。',
-      style: isEn2cn
-        ? '英文：高度学术化，句子长且复杂（25-50词），含多层嵌套从句、分词状语、同位语、插入语。词汇为GRE/考研级别。内容涉及人文社科、自然科学等学术领域。像考研英语一翻译真题——考察拆解复杂英文句子的能力。'
-        : '中文：学术论述风格，信息密度大，常有抽象概念和多层逻辑关系。英文参考翻译需准确还原中文的逻辑层次，使用学术词汇和复杂句型。',
-      topics: '哲学、历史、科学方法论、认知科学、社会学、文学理论等学术领域'
-    },
-    daily: {
-      role: '你是英语口语教材的编写者。',
-      style: isEn2cn
-        ? '英文：口语化、生活化，短句为主（6-15词），使用高频日常词汇和常用句型（Would you mind... / I was wondering if... / How about...）。对话感强，像真实的日常交流。'
-        : '中文：自然口语化的中文，贴近真实生活场景（点餐、问路、聊天、购物等）。可以有语气词和口语表达。英文参考翻译用最地道的生活化表达。',
-      topics: '饮食出行、社交聊天、购物消费、健康运动、租房住宿、情绪表达等日常场景'
-    },
-    academic: {
-      role: '你是英文学术期刊编辑。',
-      style: isEn2cn
-        ? '英文：正式学术论文语言。大量使用学术套语（It has been demonstrated that... / The findings suggest...）、名词化（the analysis of...）、被动语态、限定性修饰。句子结构严谨，逻辑关系明确（因果、对比、递进）。'
-        : '中文：学术化中文表达，准确严谨。常用"研究表明""数据表明""呈现……趋势"等学术表达。英文参考翻译需用规范的学术英语。',
-      topics: '研究方法、数据分析、理论构建、实验设计、文献综述、科研发现等学术写作领域'
-    }
-  };
+  return `你是一名经验丰富的中英双语考试命题专家。
 
-  let chosenCategory = category;
-  if (category === 'random') {
-    const cats = Object.keys(personas);
-    chosenCategory = cats[Math.floor(Math.random() * cats.length)];
-  }
-  const p = personas[chosenCategory] || personas['daily'];
-
-  // Difficulty specifics
-  let diffGuide = '';
-  switch (difficulty) {
-    case 'easy':
-      diffGuide = isEn2cn
-        ? '英文6-12词，简单句，基础词汇（A2-B1水平）。中文翻译直接明了。'
-        : '中文10-20字，简单句，基础词汇。英文翻译用基础句型和常用词。';
-      break;
-    case 'medium':
-      diffGuide = isEn2cn
-        ? '英文12-25词，包含1-2个从句，中等词汇（B2水平）。中文需一定的重组表达能力。'
-        : '中文20-50字，有适度复杂度，可用成语。英文需用四六级词汇和复合句。';
-      break;
-    case 'hard':
-      diffGuide = isEn2cn
-        ? '英文25-50词，多嵌套从句和修饰成分，高级词汇（C1水平）。中文需准确理解复杂逻辑。'
-        : '中文30-80字，复杂逻辑和多层修饰，可用高级表达。英文需准确传达语义和逻辑层次。';
-      break;
-    default:
-      diffGuide = '适中难度';
-  }
-
-  // Random angle to diversify even within the same category
-  const angles = ['原因分析', '对比比较', '趋势描述', '观点论证', '问题解决', '现象解释', '个人体验', '数据解读'];
-  const angle = angles[Math.floor(Math.random() * angles.length)];
-
-  if (isEn2cn) {
-    return `${p.role}
-
-请出一道英译中翻译题。
-
-话题领域：${p.topics}
-本次侧重点：${angle}
-风格要求：${p.style}
-难度：${diffGuide}
+请根据要求生成一道翻译练习题。
 
 要求：
-- 英文原文必须地道自然，像英语母语者写的，无中式英语
-- 中文参考翻译准确流畅，符合中文表达习惯
-- 题目内容具体、有新意，不要泛泛而谈
 
-严格按JSON格式回复，不含其他文字：
-{"chinese": "中文参考翻译", "english": "英文原文", "category": "${chosenCategory}", "difficulty": "${difficulty}"}`;
-  }
+1. 根据指定方向出题
+- zh2en：中文翻译成英文
+- en2zh：英文翻译成中文
 
-  return `${p.role}
+2. 方向：${dirLabel}
 
-请出一道中译英翻译题。
+3. 根据指定难度出题
+- 难度：${diffLabel}
 
-话题领域：${p.topics}
-本次侧重点：${angle}
-风格要求：${p.style}
-难度：${diffGuide}
+4. 题目长度：${wordRange}
 
-要求：
-- 中文原文自然流畅，像汉语母语者写的，可以包含成语、四字格等特征
-- 英文参考翻译地道准确，符合英语母语者表达习惯
-- 题目内容具体、有新意，不要泛泛而谈
+5. 题目必须自然真实
+- 不要使用教材腔
+- 不要使用网络流行语
+- 内容应来自真实生活、社会、科技、教育、文化等场景
 
-严格按JSON格式回复，不含其他文字：
-{"chinese": "中文原文", "english": "English reference translation", "category": "${chosenCategory}", "difficulty": "${difficulty}"}`;
+6. 重点考查：
+- 词汇运用
+- 语法结构
+- 长难句理解（中高难度）
+- 地道表达
+
+7. 输出格式必须为JSON：
+{
+  "source_text": "",
+  "direction": "${dirLabel}",
+  "difficulty": "${difficulty}",
+  "topic": "",
+  "key_points": [""],
+  "reference_translation": ""
 }
 
+要求：
+- source_text 为给用户看到的题目
+- reference_translation 为标准答案
+- key_points 为本题考查点
+- 不要输出额外解释
+- 必须输出合法JSON`;
+}
+
+// "生成题目" — always call API to generate a fresh question
 async function getNextQuestion() {
   const apiKey = getDeepSeekKey();
   if (!apiKey) {
@@ -752,16 +816,6 @@ async function getNextQuestion() {
     return;
   }
 
-  // Try weighted pick from cache + error pools first
-  const picked = pickQuestion();
-  if (picked) {
-    currentQuestion = picked;
-    saveCurrentQuestion();
-    renderPractice();
-    return;
-  }
-
-  // No candidates — must generate via API
   const btn = document.getElementById('generateBtn');
   btn.disabled = true;
   btn.textContent = '⏳ 生成中...';
@@ -780,7 +834,7 @@ async function getNextQuestion() {
           { role: 'user', content: prompt }
         ],
         temperature: 1.2,
-        max_tokens: 300
+        max_tokens: 600
       })
     });
 
@@ -807,17 +861,37 @@ async function getNextQuestion() {
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const q = JSON.parse(jsonMatch[0]);
+
+      // Parse new format: source_text + reference_translation
+      let chinese, english;
+      if (q.source_text && q.reference_translation) {
+        // New format: API uses zh2en/en2zh, app uses cn2en/en2cn
+        const isZh2en = q.direction === 'zh2en';
+        const isEn2zh = q.direction === 'en2zh';
+        const appDirIsCn2en = direction === 'cn2en';
+        if (isZh2en || (appDirIsCn2en && !isEn2zh)) {
+          chinese = q.source_text;
+          english = q.reference_translation;
+        } else {
+          english = q.source_text;
+          chinese = q.reference_translation;
+        }
+      } else {
+        // Fallback to old format
+        chinese = q.chinese || '';
+        english = q.english || '';
+      }
+      const chosenCategory = q.category || category || 'daily';
+
       const newQ = {
-        chinese: q.chinese || '',
-        english: q.english || '',
-        category: q.category || category || 'daily',
+        chinese, english,
+        category: CATEGORY_NAMES[chosenCategory] ? chosenCategory : 'daily',
         difficulty: q.difficulty || difficulty || 'medium',
+        topic: q.topic || '',
+        keyPoints: q.key_points || [],
         weight: 1.0,
         lastPicked: null
       };
-      if (!CATEGORY_NAMES[newQ.category]) {
-        newQ.category = 'daily';
-      }
 
       // Dedup check
       const dup = generatedQuestions.some(
@@ -848,7 +922,16 @@ async function getNextQuestion() {
   btn.innerHTML = '&#x1F3B2; 生成题目';
 }
 
+// "下一题" — pick from weighted pool (cache + errors), API fallback
 function nextQuestion() {
+  const picked = pickQuestion();
+  if (picked) {
+    currentQuestion = picked;
+    saveCurrentQuestion();
+    renderPractice();
+    return;
+  }
+  // Pool exhausted — generate a new one
   getNextQuestion();
 }
 
@@ -1015,10 +1098,10 @@ function wordSimilarity(a, b) {
   const prefixLen = commonPrefixLen(a, b);
   const minLen = Math.min(a.length, b.length);
 
-  // Long common prefix → shared root/stem
-  if (prefixLen >= 4) return Math.max(editSim, 0.55 + prefixLen * 0.06);
-  // Short prefix on non-trivial words
-  if (prefixLen >= 2 && minLen >= 4) return Math.max(editSim, 0.25 + prefixLen * 0.12);
+  // Long common prefix → shared root/stem (capped at 1.0)
+  if (prefixLen >= 4) return Math.min(1.0, Math.max(editSim, 0.55 + prefixLen * 0.06));
+  // Short prefix on non-trivial words (capped at 1.0)
+  if (prefixLen >= 2 && minLen >= 4) return Math.min(1.0, Math.max(editSim, 0.25 + prefixLen * 0.12));
 
   // Continuous edit-distance similarity with floor
   return Math.max(0.05, editSim);
@@ -1184,9 +1267,17 @@ function calculateEnScore(userText, refText) {
   for (let i = 0; i < userWords.length - 1; i++) userBigrams.push(userWords[i] + '\x00' + userWords[i + 1]);
   for (let i = 0; i < refWords.length - 1; i++) refBigrams.push(refWords[i] + '\x00' + refWords[i + 1]);
 
-  const refBgSet = new Set(refBigrams);
+  // Frequency-aware counting: prevent bgHits from exceeding either pool's count
+  const refBgFreq = {};
+  for (const bg of refBigrams) { refBgFreq[bg] = (refBgFreq[bg] || 0) + 1; }
   let bgHits = 0;
-  for (const bg of userBigrams) { if (refBgSet.has(bg)) bgHits++; }
+  const userBgUsed = {};
+  for (const bg of userBigrams) {
+    if (refBgFreq[bg] && (userBgUsed[bg] || 0) < refBgFreq[bg]) {
+      bgHits++;
+      userBgUsed[bg] = (userBgUsed[bg] || 0) + 1;
+    }
+  }
   const bgPrec = userBigrams.length > 0 ? bgHits / userBigrams.length : 0;
   const bgRec = refBigrams.length > 0 ? bgHits / refBigrams.length : 0;
   const bigramF1 = (bgPrec + bgRec > 0) ? 2 * bgPrec * bgRec / (bgPrec + bgRec) : 0;
@@ -1247,10 +1338,15 @@ function calculateCnScore(userText, refText) {
 }
 
 // ========== SUBMIT & COMPARE ==========
+let isSubmitting = false;
+
 function submitTranslation() {
+  if (isSubmitting) { showToast('正在评分中，请稍候'); return; }
   if (!currentQuestion) { showToast('请先生成题目'); return; }
   const userInput = document.getElementById('translationInput').value.trim();
   if (!userInput) { showToast('请先输入你的翻译'); return; }
+
+  isSubmitting = true;
 
   const comparison = document.getElementById('comparison');
   comparison.classList.add('show');
@@ -1277,16 +1373,39 @@ function submitTranslation() {
 
   recordPractice();
 
+  // SM-2 SRS: learn mode — add to pool; review mode — update entry
+  if (practiceMode === 'learn') {
+    try { addToSRSPool(currentQuestion, score); } catch (e) { console.error('SRS add error:', e); }
+  } else if (practiceMode === 'review' && currentSRSItem) {
+    try {
+      currentSRSItem.userTranslation = userInput;
+      currentSRSItem.aiCorrections = [];
+      currentSRSItem.aiBetter = '';
+      sm2Update(currentSRSItem, sm2Quality(score));
+      saveSRSPool();
+    } catch (e) { console.error('SRS update error:', e); }
+  }
+
   // Auto-save to error notebook if score < 80%
+  let errorId = null;
   try {
     if (score < 80) {
-      pendingErrorId = addToErrorNotebook(userInput, score);
-    } else {
-      pendingErrorId = null;
+      errorId = addToErrorNotebook(userInput, score);
     }
   } catch (e) {
     console.error('Error saving to notebook:', e);
-    pendingErrorId = null;
+  }
+
+  // Vocab extraction from word mismatches (score < 90)
+  if (score < 90) {
+    try {
+      const refText2 = isCn2en ? currentQuestion.english : currentQuestion.chinese;
+      const refTokens2 = isCn2en ? tokenize(refText2) : tokenizeCn(refText2);
+      const { refMatch: refMatch2 } = alignSequences(userTokens, refTokens2);
+      extractVocabFromMismatch(userTokens, userMatch, refTokens2, refMatch2,
+        direction === 'cn2en' ? (currentQuestion?.chinese || '') : (currentQuestion?.english || ''),
+        currentQuestion?.category || 'daily', getDateString());
+    } catch (e) { console.error('Vocab extraction error:', e); }
   }
 
   // AI scoring panel
@@ -1316,7 +1435,7 @@ function submitTranslation() {
   }
 
   // AI scoring API call (async)
-  callAIScore(userInput, refText, isCn2en);
+  callAIScore(userInput, refText, isCn2en, errorId);
 
   // Scroll to comparison
   comparison.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1378,7 +1497,8 @@ function toggleAI() {
   updateAIKeyStatus();
 })();
 
-async function callAIScore(userText, refText, isCn2en) {
+async function callAIScore(userText, refText, isCn2en, errorId) {
+  try {
   if (!getAIEnabled()) return;
   const apiKey = getDeepSeekKey();
   if (!apiKey) return;
@@ -1436,7 +1556,7 @@ ${refLabel}：${refAnswer}
         aiResult.innerHTML = `<span style="color:var(--error);">AI 请求失败 (${resp.status})</span>`;
       }
       if (aiTag) aiTag.textContent = '';
-      pendingErrorId = null;
+      errorId = null;
       return;
     }
 
@@ -1477,19 +1597,36 @@ ${refLabel}：${refAnswer}
       aiResult.innerHTML = html;
 
       // Update error notebook entry with AI data
-      if (pendingErrorId) {
-        updateErrorAI(pendingErrorId, sc, p.corrections || [], p.better || '', p.comment || '');
-        pendingErrorId = null;
+      if (errorId) {
+        updateErrorAI(errorId, sc, p.corrections || [], p.better || '', p.comment || '');
+        errorId = null;
+      }
+      // Also update current SRS item with AI data
+      if (currentSRSItem) {
+        currentSRSItem.aiCorrections = p.corrections || [];
+        currentSRSItem.aiBetter = p.better || '';
+        saveSRSPool();
+      }
+      // Extract vocab from AI corrections
+      if (sc < 90 && p.corrections) {
+        try {
+          extractVocabFromAI(p.corrections,
+            direction === 'cn2en' ? (currentQuestion?.chinese || '') : (currentQuestion?.english || ''),
+            currentQuestion?.category || 'daily', getDateString());
+        } catch (e) { console.error('Vocab AI extract error:', e); }
       }
     } else {
       aiResult.innerHTML = `<p style="font-size:13px;line-height:1.7;color:var(--text);">${escapeHtml(content)}</p>`;
-      pendingErrorId = null;
+      errorId = null;
     }
     if (aiTag) aiTag.textContent = 'DeepSeek';
   } catch (e) {
     aiResult.innerHTML = '<span style="color:var(--error);">网络错误，请检查网络连接后重试</span>';
     if (aiTag) aiTag.textContent = '';
-    pendingErrorId = null;
+    errorId = null;
+  }
+  } finally {
+    isSubmitting = false;
   }
 }
 
@@ -1673,8 +1810,8 @@ function updateErrorAI(errorId, aiScore, aiCorrections, aiBetter, aiComment) {
 }
 
 function renderErrorNotebook() {
-  const tbody = document.getElementById('errorTableBody');
-  if (!tbody) return;
+  const list = document.getElementById('errorCardList');
+  if (!list) return;
   const countEl = document.getElementById('errorCount');
   const catFilter = document.getElementById('errorCategoryFilter')?.value || 'all';
   const dirFilter = document.getElementById('errorDirectionFilter')?.value || 'all';
@@ -1683,20 +1820,35 @@ function renderErrorNotebook() {
   if (catFilter !== 'all') filtered = filtered.filter(e => e.category === catFilter);
   if (dirFilter !== 'all') filtered = filtered.filter(e => e.direction === dirFilter);
 
-  tbody.innerHTML = filtered.map(e => {
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state">暂无错题记录，多做练习后会出现在这里</div>';
+    if (countEl) countEl.textContent = '0';
+    return;
+  }
+
+  list.innerHTML = filtered.map(e => {
     const catName = CATEGORY_NAMES[e.category] || e.category;
+    const dirName = e.direction === 'cn2en' ? '中→英' : '英→中';
     const scoreColor = e.localScore >= 60 ? 'color:#e65100;' : 'color:#c62828;';
-    return `<tr>
-      <td class="ecol-cat"><span class="cat-badge" style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e3f2fd;color:#1565c0;white-space:nowrap;">${catName}</span></td>
-      <td class="ecol-src"><div class="etd-wrap" title="${escapeHtml(e.sourceText)}">${escapeHtml(e.sourceText.substring(0, 30))}...</div></td>
-      <td class="ecol-user"><div class="etd-wrap" title="${escapeHtml(e.userTranslation)}">${escapeHtml(e.userTranslation.substring(0, 30))}...</div></td>
-      <td class="ecol-score"><span style="${scoreColor}">${e.localScore}%</span></td>
-      <td class="ecol-date">${e.date}</td>
-      <td class="ecol-act">
-        <button class="btn btn-ghost" onclick="viewErrorDetail('${e.id}')" title="查看详情">&#x1F50D;</button>
-        <button class="btn btn-ghost" onclick="deleteErrorEntry('${e.id}')" title="删除" style="color:var(--error);">&#x1F5D1;</button>
-      </td>
-    </tr>`;
+    const aiInfo = e.aiScore !== null
+      ? `<span style="font-size:11px;color:var(--text-secondary);">AI ${e.aiScore}%</span>`
+      : '';
+    return `<div class="error-card">
+      <div class="error-card-header">
+        <span style="font-size:11px;padding:2px 8px;border-radius:10px;background:#e3f2fd;color:#1565c0;white-space:nowrap;">${catName}</span>
+        <span class="ec-dir-badge">${dirName}</span>
+        <span class="ec-score" style="${scoreColor}">${e.localScore}%</span>
+        <span style="font-size:12px;color:var(--text-secondary);">${e.date}</span>
+        ${aiInfo}
+        <div class="ec-actions">
+          <button class="btn btn-ghost btn-small" onclick="viewErrorDetail('${e.id}')" title="详情">&#x1F50D;</button>
+          <button class="btn btn-ghost btn-small" onclick="deleteErrorEntry('${e.id}')" title="删除" style="color:var(--error);">&#x1F5D1;</button>
+        </div>
+      </div>
+      <div class="ec-source">${escapeHtml(e.sourceText)}</div>
+      <div class="ec-arrow">&#x2192; 你的翻译</div>
+      <div class="ec-user">${escapeHtml(e.userTranslation)}</div>
+    </div>`;
   }).join('');
 
   if (countEl) countEl.textContent = filtered.length;
@@ -1908,8 +2060,9 @@ async function analyzeWeakAreas() {
     return;
   }
 
-  // Check cache
-  if (weakAnalysis && weakAnalysis.total === errorNotebook.length) {
+  // Check cache — use error ID hash, not just count
+  const idHash = errorNotebook.map(e => e.id).sort().join(',');
+  if (weakAnalysis && weakAnalysis.idHash === idHash) {
     renderAnalysis(weakAnalysis);
     showToast('已加载缓存的分析结果');
     return;
@@ -1958,6 +2111,7 @@ async function analyzeWeakAreas() {
     if (jsonMatch) {
       const analysis = JSON.parse(jsonMatch[0]);
       analysis.total = errorNotebook.length;
+      analysis.idHash = errorNotebook.map(e => e.id).sort().join(',');
       analysis.date = getDateString();
       weakAnalysis = analysis;
       saveWeakAnalysis();
@@ -1971,6 +2125,354 @@ async function analyzeWeakAreas() {
   }
   btn.disabled = false;
   btn.innerHTML = '&#x1F9E0; AI 分析薄弱点';
+}
+
+// ========== SM-2 SPACED REPETITION ALGORITHM ==========
+// Maps 0-100 score to SM-2 quality (0-5)
+function sm2Quality(score) {
+  if (score >= 90) return 5;
+  if (score >= 80) return 4;
+  if (score >= 60) return 3;
+  if (score >= 40) return 2;
+  if (score >= 20) return 1;
+  return 0;
+}
+
+// SM-2: update ease factor, interval, repetitions, and nextReview
+function sm2Update(entry, quality) {
+  const today = getDateString();
+  entry.lastReview = today;
+  entry.qualityHistory = entry.qualityHistory || [];
+  entry.qualityHistory.push({ date: today, quality });
+
+  if (quality >= 3) {
+    if (entry.repetitions === 0) {
+      entry.interval = 1;
+    } else if (entry.repetitions === 1) {
+      entry.interval = 6;
+    } else {
+      entry.interval = Math.round(entry.interval * (entry.ef || 2.5));
+    }
+    entry.repetitions = (entry.repetitions || 0) + 1;
+  } else {
+    entry.repetitions = 0;
+    entry.interval = 1;
+  }
+
+  // Update ease factor (minimum 1.3)
+  const q = quality;
+  entry.ef = (entry.ef || 2.5) + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02));
+  if (entry.ef < 1.3) entry.ef = 1.3;
+
+  // Set next review date
+  const d = new Date();
+  d.setDate(d.getDate() + entry.interval);
+  entry.nextReview = d.toISOString().split('T')[0];
+}
+
+// ========== SRS POOL ==========
+function loadSRSPool() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_SRS);
+    if (stored) srsPool = JSON.parse(stored);
+  } catch (e) { srsPool = []; }
+}
+
+function saveSRSPool() {
+  // Cap at 1000 entries to prevent localStorage overflow
+  if (srsPool.length > 1000) srsPool = srsPool.slice(-1000);
+  try { localStorage.setItem(STORAGE_KEY_SRS, JSON.stringify(srsPool)); } catch (e) {}
+}
+
+// One-time migration: convert existing generatedQuestions + errorNotebook into SRS pool
+function migrateToSRS() {
+  try {
+    if (localStorage.getItem(STORAGE_KEY_MIGRATED)) return;
+    let migrated = 0;
+    const seen = new Set();
+    srsPool.forEach(e => {
+      const p = (e.chinese || '').substring(0, 15);
+      if (p) seen.add(p);
+    });
+
+    // Migrate from generated questions cache
+    for (const q of generatedQuestions) {
+      const prefix = (q.chinese || '').substring(0, 15);
+      if (!prefix || seen.has(prefix)) continue;
+      seen.add(prefix);
+      const entry = {
+        id: 'srs' + Date.now() + '_' + migrated,
+        chinese: q.chinese,
+        english: q.english,
+        category: q.category || 'daily',
+        difficulty: q.difficulty || 'medium',
+        fromError: false,
+        sourceErrorId: null,
+        userTranslation: '',
+        aiCorrections: [],
+        aiBetter: '',
+        ef: 2.5,
+        interval: 0,
+        repetitions: 0,
+        nextReview: getDateString(),
+        lastReview: null,
+        qualityHistory: []
+      };
+      sm2Update(entry, 3);
+      srsPool.push(entry);
+      migrated++;
+    }
+
+    // Migrate from error notebook
+    for (const err of errorNotebook) {
+      const srcText = err.direction === 'cn2en' ? err.sourceText : err.referenceAnswer;
+      const refText = err.direction === 'cn2en' ? err.referenceAnswer : err.sourceText;
+      const prefix = (srcText || '').substring(0, 15);
+      if (!prefix || seen.has(prefix)) continue;
+      seen.add(prefix);
+      const entry = {
+        id: 'srs' + Date.now() + '_' + migrated,
+        chinese: err.direction === 'cn2en' ? err.sourceText : err.referenceAnswer,
+        english: err.direction === 'cn2en' ? err.referenceAnswer : err.sourceText,
+        category: err.category || 'daily',
+        difficulty: err.difficulty || 'medium',
+        fromError: true,
+        sourceErrorId: err.id,
+        userTranslation: err.userTranslation || '',
+        aiCorrections: err.aiCorrections || [],
+        aiBetter: err.aiBetter || '',
+        ef: 2.5,
+        interval: 0,
+        repetitions: 0,
+        nextReview: getDateString(),
+        lastReview: null,
+        qualityHistory: []
+      };
+      sm2Update(entry, sm2Quality(err.localScore || 0));
+      srsPool.push(entry);
+      migrated++;
+    }
+
+    if (migrated > 0) saveSRSPool();
+    localStorage.setItem(STORAGE_KEY_MIGRATED, '1');
+  } catch (e) {
+    console.error('SRS migration error:', e);
+  }
+}
+
+function getDueReviews(categoryFilter) {
+  const today = getDateString();
+  let due = srsPool.filter(e => e.nextReview && e.nextReview <= today);
+  if (categoryFilter && categoryFilter !== 'all') {
+    due = due.filter(e => e.category === categoryFilter);
+  }
+  // Sort by most overdue first
+  due.sort((a, b) => (a.nextReview || '').localeCompare(b.nextReview || ''));
+  return due;
+}
+
+function addToSRSPool(question, score) {
+  const now = getDateString();
+  // Dedup: avoid adding entries with same chinese prefix
+  const prefix = (question.chinese || '').substring(0, 15);
+  if (prefix && srsPool.some(e => (e.chinese || '').substring(0, 15) === prefix)) return null;
+
+  const entry = {
+    id: 'srs' + Date.now(),
+    chinese: question.chinese,
+    english: question.english,
+    category: question.category || 'daily',
+    difficulty: question.difficulty || 'medium',
+    fromError: question.fromError || false,
+    sourceErrorId: question.errorId || null,
+    userTranslation: '',
+    aiCorrections: [],
+    aiBetter: '',
+    ef: 2.5,
+    interval: 0,
+    repetitions: 0,
+    nextReview: now,
+    lastReview: null,
+    qualityHistory: []
+  };
+  sm2Update(entry, sm2Quality(score));
+  srsPool.push(entry);
+  saveSRSPool();
+  return entry;
+}
+
+// ========== REVIEW MODE ==========
+function loadReviewSession() {
+  reviewQueue = getDueReviews(document.getElementById('reviewCategoryFilter')?.value || 'all');
+  reviewIndex = 0;
+  updateReviewProgress();
+  if (reviewQueue.length === 0) {
+    document.getElementById('sourceText').textContent = '今日复习已完成！去学新吧。';
+    document.getElementById('categoryTag').style.display = 'none';
+    document.getElementById('sentenceLabel').innerHTML = '暂无待复习题目';
+    document.getElementById('comparison').classList.remove('show');
+    document.getElementById('aiPanel').classList.remove('show');
+    document.getElementById('grammarPanel').classList.remove('show');
+    currentQuestion = null;
+    currentSRSItem = null;
+    return;
+  }
+  showReviewItem(0);
+}
+
+function showReviewItem(index) {
+  if (index >= reviewQueue.length) {
+    loadReviewSession();
+    return;
+  }
+  reviewIndex = index;
+  const item = reviewQueue[index];
+  currentSRSItem = item;
+  currentQuestion = {
+    chinese: item.chinese,
+    english: item.english,
+    category: item.category,
+    difficulty: item.difficulty,
+    fromError: item.fromError,
+    errorId: item.sourceErrorId
+  };
+  direction = 'cn2en';
+  document.getElementById('comparison').classList.remove('show');
+  document.getElementById('aiPanel').classList.remove('show');
+  document.getElementById('grammarPanel').classList.remove('show');
+  document.getElementById('translationInput').value = '';
+  saveCurrentQuestion();
+  renderPractice();
+  updateReviewProgress();
+}
+
+function updateReviewProgress() {
+  const doneEl = document.getElementById('reviewDone');
+  const totalEl = document.getElementById('reviewTotal');
+  if (doneEl) doneEl.textContent = reviewIndex;
+  if (totalEl) totalEl.textContent = reviewQueue.length;
+}
+
+function nextReviewItem() {
+  if (!reviewQueue.length) { showToast('今日复习已完成'); return; }
+  showReviewItem(reviewIndex + 1);
+}
+
+function skipReviewItem() {
+  if (!currentSRSItem) return;
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  currentSRSItem.nextReview = tomorrow.toISOString().split('T')[0];
+  saveSRSPool();
+  showReviewItem(reviewIndex + 1);
+}
+
+// ========== VOCAB NOTEBOOK ==========
+function loadVocabNotebook() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_VOCAB);
+    if (stored) vocabNotebook = JSON.parse(stored);
+  } catch (e) { vocabNotebook = []; }
+}
+
+function saveVocabNotebook() {
+  if (vocabNotebook.length > 500) vocabNotebook = vocabNotebook.slice(-500);
+  try { localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(vocabNotebook)); } catch (e) {}
+}
+
+function addVocabEntry(word, wrongWord, reason, contextSentence, fullSentence, category, date, source) {
+  if (!word || !wrongWord) return;
+  const wClean = word.toLowerCase().replace(/[^a-zA-Z]/g, '');
+  const oClean = wrongWord.toLowerCase().replace(/[^a-zA-Z]/g, '');
+  if (!wClean || !oClean || wClean === oClean) return;
+  // Dedup: skip if same wrongWord+word pair already exists
+  if (vocabNotebook.some(v => v.word === word && v.wrongWord === wrongWord)) return;
+
+  vocabNotebook.push({
+    id: 'vocab_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+    word, wrongWord, reason: reason || '',
+    contextSentence, fullSentence,
+    category, date, source, reviewCount: 0
+  });
+}
+
+// Extract vocab from AI corrections
+function extractVocabFromAI(corrections, sourceText, category, date) {
+  if (!corrections || !corrections.length) return;
+  for (const c of corrections) {
+    if (!c.original || !c.fixed) continue;
+    addVocabEntry(c.fixed, c.original, c.reason, sourceText, sourceText, category, date, 'ai-correction');
+  }
+  saveVocabNotebook();
+}
+
+// Extract vocab from word-level mismatches
+function extractVocabFromMismatch(userTokens, userMatch, refTokens, refMatch, sourceText, category, date) {
+  // Find user tokens that didn't match (false) and their corresponding ref tokens
+  for (let i = 0; i < userTokens.length; i++) {
+    if (!userMatch[i]) {
+      // Find the closest ref token that was marked as "miss" (unmatched reference)
+      const missIdx = refMatch.findIndex((m, j) => !m && refTokens[j] && refTokens[j].length > 1);
+      if (missIdx >= 0) {
+        addVocabEntry(refTokens[missIdx], userTokens[i], '词义偏差',
+          sourceText, sourceText, category, date, 'word-mismatch');
+        refMatch[missIdx] = true; // consume this miss
+      }
+    }
+  }
+  saveVocabNotebook();
+}
+
+function renderVocabNotebook() {
+  const list = document.getElementById('vocabList');
+  const countEl = document.getElementById('vocabCount');
+  if (!list) return;
+  if (vocabNotebook.length === 0) {
+    list.innerHTML = '<div class="empty-state">练习后自动提取错词到单词本</div>';
+    if (countEl) countEl.textContent = '0';
+    return;
+  }
+  const sortBy = document.getElementById('vocabSort')?.value || 'recent';
+  let entries = [...vocabNotebook];
+  if (sortBy === 'recent') {
+    entries.reverse(); // most recent first
+  } else {
+    // Group by word and count frequency
+    const freq = {};
+    for (const v of entries) {
+      const key = v.word.toLowerCase();
+      if (!freq[key]) freq[key] = { ...v, _freq: 0 };
+      freq[key]._freq++;
+    }
+    entries = Object.values(freq).sort((a, b) => b._freq - a._freq);
+  }
+  list.innerHTML = entries.map(v => `
+    <div class="vocab-card">
+      <div class="vocab-word">${escapeHtml(v.word)}</div>
+      <div class="vocab-error-line">
+        <span style="color:var(--error);text-decoration:line-through;">${escapeHtml(v.wrongWord)}</span> → <span style="color:#2e7d32;font-weight:600;">${escapeHtml(v.word)}</span>
+        ${v.reason ? `<span style="color:var(--text-secondary);font-size:12px;margin-left:4px;">(${escapeHtml(v.reason)})</span>` : ''}
+      </div>
+      <div class="vocab-context">${escapeHtml(v.contextSentence)}</div>
+      <div class="vocab-meta">
+        <span>${CATEGORY_NAMES[v.category] || v.category}</span>
+        <span>${v.date}</span>
+      </div>
+    </div>
+  `).join('');
+  if (countEl) countEl.textContent = entries.length;
+}
+
+function rebuildVocab() {
+  vocabNotebook = [];
+  for (const e of errorNotebook) {
+    if (e.aiCorrections && e.aiCorrections.length > 0) {
+      extractVocabFromAI(e.aiCorrections, e.sourceText, e.category, e.date);
+    }
+  }
+  saveVocabNotebook();
+  renderVocabNotebook();
+  showToast('已提取 ' + vocabNotebook.length + ' 个单词');
 }
 
 // ========== STATS ==========
@@ -2018,13 +2520,10 @@ function renderStats() {
   document.getElementById('statToday').textContent = todayCount;
   document.getElementById('statTotal').textContent = stats.totalCompleted;
 
+  document.getElementById('statSRSCount').textContent = srsPool.length;
+  document.getElementById('statTodayDue').textContent = getDueReviews('all').length;
   document.getElementById('statErrorCount').textContent = errorNotebook.length;
-  if (errorNotebook.length > 0) {
-    const avgErr = Math.round(errorNotebook.reduce((s, e) => s + e.localScore, 0) / errorNotebook.length);
-    document.getElementById('statErrorAvg').textContent = avgErr + '%';
-  } else {
-    document.getElementById('statErrorAvg').textContent = '-';
-  }
+  document.getElementById('statVocabCount').textContent = vocabNotebook.length;
 
   autoFitStatsGrid();
 }
@@ -2092,7 +2591,9 @@ applyTheme(getTheme());
 init();
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js');
+  navigator.serviceWorker.register('sw.js').catch(err => {
+    console.warn('Service Worker registration failed:', err);
+  });
 }
 </script>
 
