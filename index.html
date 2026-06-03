@@ -746,6 +746,12 @@ function buildGenerationPrompt(difficulty, category, dir) {
 }
 
 async function getNextQuestion() {
+  const apiKey = getDeepSeekKey();
+  if (!apiKey) {
+    showToast('请先在统计页面设置 DeepSeek API Key');
+    return;
+  }
+
   // Try weighted pick from cache + error pools first
   const picked = pickQuestion();
   if (picked) {
@@ -756,19 +762,6 @@ async function getNextQuestion() {
   }
 
   // No candidates — must generate via API
-  const apiKey = getDeepSeekKey();
-  if (!apiKey) {
-    if (generatedQuestions.length > 0) {
-      currentQuestion = generatedQuestions[Math.floor(Math.random() * generatedQuestions.length)];
-      saveCurrentQuestion();
-      renderPractice();
-      showToast('未设置 API Key，已从缓存加载题目');
-      return;
-    }
-    showToast('请先在统计页面设置 DeepSeek API Key');
-    return;
-  }
-
   const btn = document.getElementById('generateBtn');
   btn.disabled = true;
   btn.textContent = '⏳ 生成中...';
