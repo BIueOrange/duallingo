@@ -339,7 +339,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
           <option value="daily">日常会话</option>
           <option value="academic">学术</option>
         </select>
-        <button class="btn btn-primary btn-small" id="generateBtn" onclick="generateQuestion()">&#x1F3B2; 生成题目</button>
+        <button class="btn btn-primary btn-small" id="generateBtn" onclick="getNextQuestion()">&#x1F3B2; 生成题目</button>
         <button class="btn btn-outline btn-small" id="nextBtn" onclick="nextQuestion()">下一题 &#x25B6;</button>
       </div>
 
@@ -540,118 +540,226 @@ function loadGeneratedCache() {
     const stored = localStorage.getItem(STORAGE_KEY_CACHE);
     if (stored) generatedQuestions = JSON.parse(stored);
   } catch (e) { generatedQuestions = []; }
+  ensureWeights(generatedQuestions);
 }
 
 function saveGeneratedCache() {
-  if (generatedQuestions.length > 200) generatedQuestions = generatedQuestions.slice(-200);
   localStorage.setItem(STORAGE_KEY_CACHE, JSON.stringify(generatedQuestions));
+}
+
+// ========== WEIGHTED QUESTION SELECTION ==========
+function ensureWeights(arr) {
+  for (const item of arr) {
+    if (item.weight === undefined) item.weight = 1.0;
+    if (item.lastPicked === undefined) item.lastPicked = null;
+  }
+}
+
+function updateErrorWeights() {
+  const now = Date.now();
+  for (const e of errorNotebook) {
+    if (e.weight === undefined) e.weight = 0;
+    if (e.lastPicked === undefined) e.lastPicked = null;
+    // Weight recovers over time: +0.15 per day, max 1.0
+    // Only for entries that have been decayed (weight < 1.0)
+    if (e.weight < 1.0 && e.lastPicked) {
+      const daysSince = (now - e.lastPicked) / (1000 * 60 * 60 * 24);
+      e.weight = Math.min(1.0, e.weight + daysSince * 0.15);
+    }
+  }
+}
+
+function resetCacheWeights() {
+  for (const q of generatedQuestions) {
+    q.weight = 1.0;
+    q.lastPicked = null;
+  }
+}
+
+function pickQuestion() {
+  updateErrorWeights();
+
+  // Build candidate pool: cache + matching error entries
+  const candidates = [];
+
+  for (const q of generatedQuestions) {
+    if (q.weight === undefined) q.weight = 1.0;
+    candidates.push({ question: q, source: 'cache', ref: q });
+  }
+
+  for (const e of errorNotebook) {
+    if (e.weight === undefined) e.weight = 0;
+    if (e.weight < 0.15) continue; // skip near-zero weights
+    if (e.direction !== direction) continue; // direction must match
+    candidates.push({
+      question: {
+        chinese: direction === 'cn2en' ? e.sourceText : e.referenceAnswer,
+        english: direction === 'cn2en' ? e.referenceAnswer : e.sourceText,
+        category: e.category,
+        difficulty: e.difficulty,
+        fromError: true,
+        errorId: e.id
+      },
+      source: 'error',
+      ref: e
+    });
+  }
+
+  if (candidates.length === 0) return null;
+
+  // Weighted random selection
+  const totalWeight = candidates.reduce((s, c) => s + (c.ref.weight || 0), 0);
+  if (totalWeight <= 0) return null;
+
+  let r = Math.random() * totalWeight;
+  let chosen = candidates[0];
+  for (const c of candidates) {
+    r -= c.ref.weight || 0;
+    if (r <= 0) { chosen = c; break; }
+  }
+
+  // Decay selected item's weight
+  chosen.ref.weight = Math.max(0.05, (chosen.ref.weight || 1.0) * 0.2);
+  chosen.ref.lastPicked = Date.now();
+
+  // Periodically reset cache weights when pool is large enough
+  if (generatedQuestions.length > 50 && generatedQuestions.every(q => q.weight < 0.9)) {
+    resetCacheWeights();
+  }
+
+  saveGeneratedCache();
+  saveErrorNotebook();
+  return chosen.question;
 }
 
 // ========== QUESTION GENERATION ==========
 function buildGenerationPrompt(difficulty, category, dir) {
   const isEn2cn = dir === 'en2cn';
 
-  // Category-specific style guides
-  const styleGuides = {
+  // Rich exam personas with style, structure, and domain guidance
+  const personas = {
     ielts: {
-      topics: ['环境保护与气候变化', '科技发展与社会变革', '教育公平与改革', '全球化与文化融合', '人口老龄化与社保', '城市化与交通', '公共卫生与医疗', '经济发展与贫富差距', '媒体与言论自由', '国际关系与合作'],
-      style: '议论文风格，语气正式客观，常用被动语态、名词化结构、数据描述表达，避免口语化。'
+      role: '你是雅思考试出题人。',
+      style: isEn2cn
+        ? '英文：正式议论文风格，常用被动语态、名词化结构（如 the implementation of...）、数据描述（a significant proportion of...）。句型多样——强调句、倒装句、非限制性定语从句。词汇以雅思学术词表（AWL）为主。英文句子信息密度高但逻辑清晰。中文参考翻译需准确传达英文的逻辑层次和正式语气。'
+        : '中文：正式论述风格，多用抽象名词（现象、趋势、影响）和正式表达。句子结构严谨、层次分明。英文参考翻译需用地道的学术英语——被动语态、名词化、学术词汇。',
+      topics: '社会、教育、科技、环境、全球化、公共政策等雅思常见话题领域，选择具体且有新意的切入点'
     },
     cet: {
-      topics: ['大学学习方法', '传统文化与节日', '社会热点现象', '求职与职业发展', '校园活动与社团', '网络与数字生活', '旅游与文化交流', '家庭关系与亲子教育', '健康饮食与运动', '志愿服务与社会实践'],
-      style: '介于口语和书面语之间，语气自然但不随意。英文以复合句为主，中文流畅自然、偶尔使用成语。话题贴近大学生活和中国社会。'
+      role: '你是大学英语四六级考试出题人。',
+      style: isEn2cn
+        ? '英文：介于正式与口语之间，自然流畅。多用复合句（状语从句、宾语从句）。词汇为四六级核心词汇。话题贴近中国大学生活和社会热点。英文原文不要有生僻词，但要考察对长句结构和地道表达的理解能力。'
+        : '中文：流畅自然的现代汉语，可以包含成语、四字格、中国特色表达（如"应试教育""共享经济"等）。句子20-50字，有适度的复杂度。英文参考翻译需用四六级核心词汇和复合句。',
+      topics: '校园生活、社会现象、传统文化、科技应用、职业发展、旅游交流等大学生熟悉的话题'
     },
     kaoyan: {
-      topics: ['认知科学与意识研究', '道德哲学与伦理学', '历史规律与偶然性', '科学方法论与证伪', '文学翻译与美学', '社会制度与治理', '进化生物学与基因', '经济学基本原理', '心理学与行为决策', '技术创新与社会变迁'],
-      style: '高度学术化，句子结构复杂，多嵌套从句、插入语、倒装结构。英文用GRE/托福级词汇，中文有学术翻译腔、信息密度大。应像考研英语一翻译真题。'
+      role: '你是考研英语科目出题人。',
+      style: isEn2cn
+        ? '英文：高度学术化，句子长且复杂（25-50词），含多层嵌套从句、分词状语、同位语、插入语。词汇为GRE/考研级别。内容涉及人文社科、自然科学等学术领域。像考研英语一翻译真题——考察拆解复杂英文句子的能力。'
+        : '中文：学术论述风格，信息密度大，常有抽象概念和多层逻辑关系。英文参考翻译需准确还原中文的逻辑层次，使用学术词汇和复杂句型。',
+      topics: '哲学、历史、科学方法论、认知科学、社会学、文学理论等学术领域'
     },
     daily: {
-      topics: ['餐厅点餐与饮食', '出行问路与交通', '购物与讨价还价', '天气与季节', '兴趣爱好与娱乐', '看病就医与健康', '电话与消息沟通', '租房住宿与搬家', '节日庆祝与聚会', '日常情绪与感受'],
-      style: '口语化、生活化，句子短小精悍。英文用日常高频词汇和常用句型，中文自然接地气。对话感强，贴近真实生活场景。'
+      role: '你是英语口语教材的编写者。',
+      style: isEn2cn
+        ? '英文：口语化、生活化，短句为主（6-15词），使用高频日常词汇和常用句型（Would you mind... / I was wondering if... / How about...）。对话感强，像真实的日常交流。'
+        : '中文：自然口语化的中文，贴近真实生活场景（点餐、问路、聊天、购物等）。可以有语气词和口语表达。英文参考翻译用最地道的生活化表达。',
+      topics: '饮食出行、社交聊天、购物消费、健康运动、租房住宿、情绪表达等日常场景'
     },
     academic: {
-      topics: ['实验设计与假设检验', '数据分析与统计方法', '文献综述与引用规范', '研究局限与未来方向', '跨学科研究方法', '定量与定性研究', '同行评审与学术发表', '理论框架构建', '案例研究与归纳推理', '科研伦理与诚信'],
-      style: '正式学术论文风格。大量使用学术套语、名词化、被动语态。句子表达客观、精确、有逻辑层次。'
+      role: '你是英文学术期刊编辑。',
+      style: isEn2cn
+        ? '英文：正式学术论文语言。大量使用学术套语（It has been demonstrated that... / The findings suggest...）、名词化（the analysis of...）、被动语态、限定性修饰。句子结构严谨，逻辑关系明确（因果、对比、递进）。'
+        : '中文：学术化中文表达，准确严谨。常用"研究表明""数据表明""呈现……趋势"等学术表达。英文参考翻译需用规范的学术英语。',
+      topics: '研究方法、数据分析、理论构建、实验设计、文献综述、科研发现等学术写作领域'
     }
   };
 
-  // Determine which style guide to use
   let chosenCategory = category;
   if (category === 'random') {
-    const cats = Object.keys(styleGuides);
+    const cats = Object.keys(personas);
     chosenCategory = cats[Math.floor(Math.random() * cats.length)];
   }
-  const guide = styleGuides[chosenCategory] || styleGuides['daily'];
-
-  // Pick random topic from that category's topic list
-  const topic = guide.topics[Math.floor(Math.random() * guide.topics.length)];
+  const p = personas[chosenCategory] || personas['daily'];
 
   // Difficulty specifics
   let diffGuide = '';
   switch (difficulty) {
     case 'easy':
-      diffGuide = isEn2cn ? '英文6-12个词，使用基础词汇和简单句，中文自然流畅' : '中文10-20字，使用基础词汇和简单句，英文简单地道';
+      diffGuide = isEn2cn
+        ? '英文6-12词，简单句，基础词汇（A2-B1水平）。中文翻译直接明了。'
+        : '中文10-20字，简单句，基础词汇。英文翻译用基础句型和常用词。';
       break;
     case 'medium':
-      diffGuide = isEn2cn ? '英文12-25个词，使用中等词汇和复合句，中文需有一定表达能力' : '中文20-50字，使用中等词汇和复合句，英文需用四六级词汇和从句';
+      diffGuide = isEn2cn
+        ? '英文12-25词，包含1-2个从句，中等词汇（B2水平）。中文需一定的重组表达能力。'
+        : '中文20-50字，有适度复杂度，可用成语。英文需用四六级词汇和复合句。';
       break;
     case 'hard':
-      diffGuide = isEn2cn ? '英文25-50个词，使用高级词汇、多嵌套从句，中文需准确传达复杂含义' : '中文30-80字，使用高级表达和复杂逻辑，英文需用高级词汇和从句';
+      diffGuide = isEn2cn
+        ? '英文25-50词，多嵌套从句和修饰成分，高级词汇（C1水平）。中文需准确理解复杂逻辑。'
+        : '中文30-80字，复杂逻辑和多层修饰，可用高级表达。英文需准确传达语义和逻辑层次。';
       break;
     default:
-      diffGuide = isEn2cn ? '随机难度' : '随机难度';
+      diffGuide = '适中难度';
   }
 
-  const seed = Date.now() % 100000;
+  // Random angle to diversify even within the same category
+  const angles = ['原因分析', '对比比较', '趋势描述', '观点论证', '问题解决', '现象解释', '个人体验', '数据解读'];
+  const angle = angles[Math.floor(Math.random() * angles.length)];
 
   if (isEn2cn) {
-    return `请生成一道英译中翻译练习题。随机因子：${seed}
+    return `${p.role}
 
-【翻译方向】英译中——用户看到英文原文，翻译成中文。英文是source，中文是reference。
+请出一道英译中翻译题。
 
-【分类风格要求】${chosenCategory} 类题目
-- 子话题：${topic}
-- 风格特征：${guide.style}
+话题领域：${p.topics}
+本次侧重点：${angle}
+风格要求：${p.style}
+难度：${diffGuide}
 
-【难度要求】${diffGuide}
+要求：
+- 英文原文必须地道自然，像英语母语者写的，无中式英语
+- 中文参考翻译准确流畅，符合中文表达习惯
+- 题目内容具体、有新意，不要泛泛而谈
 
-【重点要求】
-- 英文原文必须地道、自然，像母语者写的，不要中式英语
-- 英文句型要有变化（倒装、强调、省略、定语从句、分词状语等）
-- 中文参考翻译要准确流畅，符合中文表达习惯，不要翻译腔
-- 适合英译中方向的练习：考察对英文长难句、地道表达的理解能力
-
-【格式要求】严格按照JSON格式回复，不要包含其他文字：
+严格按JSON格式回复，不含其他文字：
 {"chinese": "中文参考翻译", "english": "英文原文", "category": "${chosenCategory}", "difficulty": "${difficulty}"}`;
   }
 
-  return `请生成一道中译英翻译练习题。随机因子：${seed}
+  return `${p.role}
 
-【翻译方向】中译英——用户看到中文原文，翻译成英文。中文是source，英文是reference。
+请出一道中译英翻译题。
 
-【分类风格要求】${chosenCategory} 类题目
-- 子话题：${topic}
-- 风格特征：${guide.style}
+话题领域：${p.topics}
+本次侧重点：${angle}
+风格要求：${p.style}
+难度：${diffGuide}
 
-【难度要求】${diffGuide}
+要求：
+- 中文原文自然流畅，像汉语母语者写的，可以包含成语、四字格等特征
+- 英文参考翻译地道准确，符合英语母语者表达习惯
+- 题目内容具体、有新意，不要泛泛而谈
 
-【重点要求】
-- 中文原文必须自然流畅，像母语者写的，不要翻译腔
-- 中文可以包含成语、四字格、无主语句等典型中文特征
-- 英文参考翻译要地道准确，符合英语表达习惯
-- 适合中译英方向的练习：考察用英语准确表达中文含义的能力
-
-【格式要求】严格按照JSON格式回复，不要包含其他文字：
+严格按JSON格式回复，不含其他文字：
 {"chinese": "中文原文", "english": "English reference translation", "category": "${chosenCategory}", "difficulty": "${difficulty}"}`;
 }
 
-async function generateQuestion() {
+async function getNextQuestion() {
+  // Try weighted pick from cache + error pools first
+  const picked = pickQuestion();
+  if (picked) {
+    currentQuestion = picked;
+    saveCurrentQuestion();
+    renderPractice();
+    return;
+  }
+
+  // No candidates — must generate via API
   const apiKey = getDeepSeekKey();
   if (!apiKey) {
-    // Try cache fallback
     if (generatedQuestions.length > 0) {
-      const q = generatedQuestions[Math.floor(Math.random() * generatedQuestions.length)];
-      currentQuestion = q;
+      currentQuestion = generatedQuestions[Math.floor(Math.random() * generatedQuestions.length)];
       saveCurrentQuestion();
       renderPractice();
       showToast('未设置 API Key，已从缓存加载题目');
@@ -676,7 +784,6 @@ async function generateQuestion() {
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages: [
-          { role: 'system', content: '你是一个翻译题库生成器。每次生成的题目必须不同，尽量避免重复的话题和句型。创造多样化的句子内容。' },
           { role: 'user', content: prompt }
         ],
         temperature: 1.2,
@@ -693,7 +800,7 @@ async function generateQuestion() {
       }
       btn.disabled = false;
       btn.innerHTML = '&#x1F3B2; 生成题目';
-      // Fallback to cache
+      // Fallback: pick from cache anyway
       if (generatedQuestions.length > 0) {
         currentQuestion = generatedQuestions[Math.floor(Math.random() * generatedQuestions.length)];
         saveCurrentQuestion();
@@ -707,27 +814,29 @@ async function generateQuestion() {
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const q = JSON.parse(jsonMatch[0]);
-      currentQuestion = {
+      const newQ = {
         chinese: q.chinese || '',
         english: q.english || '',
         category: q.category || category || 'daily',
-        difficulty: q.difficulty || difficulty || 'medium'
+        difficulty: q.difficulty || difficulty || 'medium',
+        weight: 1.0,
+        lastPicked: null
       };
-      // Normalize category
-      if (!CATEGORY_NAMES[currentQuestion.category]) {
-        currentQuestion.category = 'daily';
+      if (!CATEGORY_NAMES[newQ.category]) {
+        newQ.category = 'daily';
       }
-      // Dedup: check if this question is too similar to existing ones
+
+      // Dedup check
       const dup = generatedQuestions.some(
-        gq => gq.chinese.substring(0, 15) === q.chinese.substring(0, 15) ||
-              gq.english.substring(0, 15) === q.english.substring(0, 15)
+        gq => (gq.chinese || '').substring(0, 15) === (newQ.chinese || '').substring(0, 15) ||
+              (gq.english || '').substring(0, 15) === (newQ.english || '').substring(0, 15)
       );
-      if (dup) {
-        showToast('检测到重复题目，已忽略');
-      } else {
-        generatedQuestions.push({ ...currentQuestion });
+      if (!dup) {
+        generatedQuestions.push(newQ);
         saveGeneratedCache();
       }
+
+      currentQuestion = newQ;
       saveCurrentQuestion();
       renderPractice();
       showToast(dup ? '题目已生成（已过滤重复）' : '题目已生成');
@@ -747,8 +856,7 @@ async function generateQuestion() {
 }
 
 function nextQuestion() {
-  // Generate a new question with same settings
-  generateQuestion();
+  getNextQuestion();
 }
 
 // ========== RENDER PRACTICE ==========
@@ -895,16 +1003,32 @@ function levenshtein(a, b) {
   return prev[n];
 }
 
+function commonPrefixLen(a, b) {
+  const minLen = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < minLen && a[i] === b[i]) i++;
+  return i;
+}
+
 function wordSimilarity(a, b) {
   if (!a || !b) return 0;
   if (a === b) return 1.0;
-  if (isSynonym(a, b)) return 0.85;
-  if (a.length >= 5 && b.length >= 5 && a.substring(0,5) === b.substring(0,5)) return 0.75;
-  if (Math.min(a.length, b.length) >= 3 && (a.startsWith(b) || b.startsWith(a))) return 0.65;
-  if (Math.abs(a.length - b.length) <= 2 && Math.max(a.length, b.length) <= 8 && levenshtein(a, b) <= 1) {
-    return 0.55;
-  }
-  return 0;
+  if (isSynonym(a, b)) return 0.9;
+
+  const dist = levenshtein(a, b);
+  const maxLen = Math.max(a.length, b.length);
+  const editSim = 1.0 - dist / maxLen;
+
+  const prefixLen = commonPrefixLen(a, b);
+  const minLen = Math.min(a.length, b.length);
+
+  // Long common prefix → shared root/stem
+  if (prefixLen >= 4) return Math.max(editSim, 0.55 + prefixLen * 0.06);
+  // Short prefix on non-trivial words
+  if (prefixLen >= 2 && minLen >= 4) return Math.max(editSim, 0.25 + prefixLen * 0.12);
+
+  // Continuous edit-distance similarity with floor
+  return Math.max(0.05, editSim);
 }
 
 function lcsCount(a, b) {
@@ -1023,40 +1147,110 @@ function calculateEnScore(userText, refText) {
   const userWords = userTokens.map(t => t.text.replace(/[.,!?;:'"]/g, '').toLowerCase());
   const refWords = refTokens.map(t => t.text.replace(/[.,!?;:'"]/g, '').toLowerCase());
 
-  const weights = refWords.map(w => isStopWord(w) ? 0.3 : (isContentWord(w) ? 2.0 : 1.0));
-  const totalWeight = weights.reduce((s, w) => s + w, 0);
-  if (totalWeight === 0) return 0;
+  // --- Semantic score (75%): arithmetic mean of precision & recall ---
+  const refWeights = refWords.map(w => isStopWord(w) ? 0.3 : (isContentWord(w) ? 1.5 : 1.0));
+  const totalRefWeight = refWeights.reduce((s, w) => s + w, 0);
 
-  const used = new Set();
-  let weightedScore = 0;
-
+  // Precision: each reference word → best user match
+  const usedByPrec = new Set();
+  let weightedPrec = 0;
   for (let ri = 0; ri < refWords.length; ri++) {
-    const rw = refWords[ri];
     let bestSim = 0, bestUi = -1;
     for (let ui = 0; ui < userWords.length; ui++) {
-      if (used.has(ui)) continue;
-      const sim = wordSimilarity(userWords[ui], rw);
+      if (usedByPrec.has(ui)) continue;
+      const sim = wordSimilarity(userWords[ui], refWords[ri]);
       if (sim > bestSim) { bestSim = sim; bestUi = ui; }
     }
-    if (bestUi >= 0) used.add(bestUi);
-    weightedScore += bestSim * weights[ri];
+    if (bestUi >= 0) usedByPrec.add(bestUi);
+    // Unmatched ref words get a 0.15 base credit, preventing precision collapse
+    // when the user writes a shorter but semantically correct translation
+    weightedPrec += Math.max(bestSim, 0.15) * refWeights[ri];
   }
+  const precision = totalRefWeight > 0 ? weightedPrec / totalRefWeight : 0;
 
-  return Math.round((weightedScore / totalWeight) * 100);
+  // Recall: each user word → best reference match (equal weight)
+  const usedByRec = new Set();
+  let totalRecall = 0;
+  for (let ui = 0; ui < userWords.length; ui++) {
+    let bestSim = 0, bestRi = -1;
+    for (let ri = 0; ri < refWords.length; ri++) {
+      if (usedByRec.has(ri)) continue;
+      const sim = wordSimilarity(userWords[ui], refWords[ri]);
+      if (sim > bestSim) { bestSim = sim; bestRi = ri; }
+    }
+    if (bestRi >= 0) usedByRec.add(bestRi);
+    totalRecall += bestSim;
+  }
+  const recall = userWords.length > 0 ? totalRecall / userWords.length : 0;
+
+  const semanticScore = (precision + recall) / 2;
+
+  // --- Bigram F1 (15%) --- captures word order / grammar
+  const userBigrams = [];
+  const refBigrams = [];
+  for (let i = 0; i < userWords.length - 1; i++) userBigrams.push(userWords[i] + '\x00' + userWords[i + 1]);
+  for (let i = 0; i < refWords.length - 1; i++) refBigrams.push(refWords[i] + '\x00' + refWords[i + 1]);
+
+  const refBgSet = new Set(refBigrams);
+  let bgHits = 0;
+  for (const bg of userBigrams) { if (refBgSet.has(bg)) bgHits++; }
+  const bgPrec = userBigrams.length > 0 ? bgHits / userBigrams.length : 0;
+  const bgRec = refBigrams.length > 0 ? bgHits / refBigrams.length : 0;
+  const bigramF1 = (bgPrec + bgRec > 0) ? 2 * bgPrec * bgRec / (bgPrec + bgRec) : 0;
+
+  // --- Length balance (10%) ---
+  const lenRatio = refWords.length > 0
+    ? Math.min(userWords.length, refWords.length) / Math.max(userWords.length, refWords.length)
+    : 0;
+
+  return Math.round((semanticScore * 0.75 + bigramF1 * 0.15 + lenRatio * 0.10) * 100);
 }
 
 function calculateCnScore(userText, refText) {
+  const userClean = userText.replace(/[，。！？；：""''（）\s,.!?;:'"()]/g, '');
+  const refClean = refText.replace(/[，。！？；：""''（）\s,.!?;:'"()]/g, '');
+
+  // --- Bigram F1 (55%) ---
   const userBigrams = getBigrams(userText);
   const refBigrams = getBigrams(refText);
-  const bigramMatches = lcsCount(userBigrams, refBigrams);
-  const bigramScore = refBigrams.length > 0 ? (bigramMatches / refBigrams.length) * 100 : 0;
 
-  const userChars = userText.replace(/[，。！？；：""''（）\s]/g, '');
-  const refChars = refText.replace(/[，。！？；：""''（）\s]/g, '');
-  const charMatches = lcsCount(userChars.split(''), refChars.split(''));
-  const charScore = refChars.length > 0 ? (charMatches / refChars.length) * 100 : 0;
+  const refBgFreq = {};
+  for (const bg of refBigrams) { refBgFreq[bg] = (refBgFreq[bg] || 0) + 1; }
 
-  return Math.round(bigramScore * 0.7 + charScore * 0.3);
+  let bgOverlap = 0;
+  const userBgUsed = {};
+  for (const bg of userBigrams) {
+    if (refBgFreq[bg] && (userBgUsed[bg] || 0) < refBgFreq[bg]) {
+      bgOverlap++;
+      userBgUsed[bg] = (userBgUsed[bg] || 0) + 1;
+    }
+  }
+  const bgPrec = userBigrams.length > 0 ? bgOverlap / userBigrams.length : 0;
+  const bgRec = refBigrams.length > 0 ? bgOverlap / refBigrams.length : 0;
+  const bigramF1 = (bgPrec + bgRec > 0) ? 2 * bgPrec * bgRec / (bgPrec + bgRec) : 0;
+
+  // --- Character F1 (30%) ---
+  const refCharFreq = {};
+  for (const ch of refClean) { refCharFreq[ch] = (refCharFreq[ch] || 0) + 1; }
+
+  let charOverlap = 0;
+  const userCharUsed = {};
+  for (const ch of userClean) {
+    if (refCharFreq[ch] && (userCharUsed[ch] || 0) < refCharFreq[ch]) {
+      charOverlap++;
+      userCharUsed[ch] = (userCharUsed[ch] || 0) + 1;
+    }
+  }
+  const charPrec = userClean.length > 0 ? charOverlap / userClean.length : 0;
+  const charRec = refClean.length > 0 ? charOverlap / refClean.length : 0;
+  const charF1 = (charPrec + charRec > 0) ? 2 * charPrec * charRec / (charPrec + charRec) : 0;
+
+  // --- Length balance (15%) ---
+  const lenRatio = refClean.length > 0
+    ? Math.min(userClean.length, refClean.length) / Math.max(userClean.length, refClean.length)
+    : 0;
+
+  return Math.round((bigramF1 * 0.55 + charF1 * 0.30 + lenRatio * 0.15) * 100);
 }
 
 // ========== SUBMIT & COMPARE ==========
@@ -1455,7 +1649,9 @@ function addToErrorNotebook(userTranslation, localScore) {
       aiScore: null,
       aiCorrections: [],
       aiBetter: '',
-      aiComment: ''
+      aiComment: '',
+      weight: 0,
+      lastPicked: Date.now()
     };
     errorNotebook.unshift(entry);
     saveErrorNotebook();
