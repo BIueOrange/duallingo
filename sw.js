@@ -1,4 +1,4 @@
-const CACHE = 'duallingo-v3';
+const CACHE = 'duallingo-v4';
 const ASSETS = [
   'index.html',
   'manifest.json',
@@ -24,6 +24,20 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
+  // Network-first for index.html so users always get the latest version
+  if (e.request.url.endsWith('/') || e.request.url.includes('index.html')) {
+    e.respondWith(
+      fetch(e.request)
+        .then(response => {
+          const cloned = response.clone();
+          caches.open(CACHE).then(cache => cache.put(e.request, cloned));
+          return response;
+        })
+        .catch(() => caches.match(e.request))
+    );
+    return;
+  }
+  // Cache-first for other static assets
   e.respondWith(
     caches.match(e.request).then(cached => cached || fetch(e.request))
   );

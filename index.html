@@ -55,7 +55,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 
 .sentence-card { background: linear-gradient(135deg, #fafaf7 0%, #f0f0eb 100%); border: 2px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; position: relative; }
 .sentence-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-secondary); margin-bottom: 8px; font-weight: 600; }
-.sentence-text { font-size: 22px; font-weight: 600; line-height: 1.5; letter-spacing: 0.5px; }
+.sentence-text { font-size: 22px; font-weight: 600; line-height: 1.5; letter-spacing: 0.5px; overflow-wrap: break-word; word-break: break-word; }
 .category-tag { position: absolute; top: 12px; right: 16px; font-size: 11px; padding: 3px 10px; border-radius: 12px; background: var(--primary, #4a90d9); color: #fff; }
 
 .translation-input { width: 100%; min-height: 140px; padding: 16px; border: 2px solid var(--border); border-radius: var(--radius); font-size: 16px; line-height: 1.6; resize: vertical; font-family: inherit; transition: border-color 0.2s; }
@@ -140,8 +140,8 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sa
 .error-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
 .error-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--text-secondary); }
 .error-card .ec-score { font-size: 18px; font-weight: 700; }
-.error-card .ec-source { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: var(--bg); border-radius: 6px; margin-bottom: 6px; }
-.error-card .ec-user { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: #fff5f5; border-radius: 6px; color: var(--error); }
+.error-card .ec-source { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: var(--bg); border-radius: 6px; margin-bottom: 6px; overflow-wrap: break-word; word-break: break-word; }
+.error-card .ec-user { font-size: 14px; line-height: 1.6; padding: 8px 12px; background: #fff5f5; border-radius: 6px; color: var(--error); overflow-wrap: break-word; word-break: break-word; }
 :root[data-theme="dark"] .error-card .ec-user { background: #3e1515; }
 .error-card .ec-arrow { color: var(--text-secondary); font-size: 13px; padding: 2px 12px; }
 .error-card .ec-actions { margin-left: auto; display: flex; gap: 4px; }
@@ -825,8 +825,11 @@ async function getNextQuestion() {
   const prompt = buildGenerationPrompt(difficulty, category, direction);
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
     const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: 'deepseek-chat',
@@ -837,6 +840,7 @@ async function getNextQuestion() {
         max_tokens: 600
       })
     });
+    clearTimeout(timeout);
 
     if (!resp.ok) {
       const errText = await resp.text();
@@ -1537,8 +1541,11 @@ ${refLabel}：${refAnswer}
 }`;
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
     const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: 'deepseek-chat',
@@ -1547,6 +1554,7 @@ ${refLabel}：${refAnswer}
         max_tokens: 500
       })
     });
+    clearTimeout(timeout);
 
     if (!resp.ok) {
       const errText = await resp.text();
@@ -1641,20 +1649,20 @@ function analyzeGrammar(text) {
 
   // 1. Capitalization check
   if (trimmed.length > 0 && /[a-z]/.test(trimmed[0]) && trimmed[0] === trimmed[0].toLowerCase()) {
-    issues.push({ type: 'error', msg: `句首应大写：<b>"${trimmed[0].toUpperCase()}${trimmed.slice(1, Math.min(20, trimmed.length))}..."</b>`, rule: '首字母大写' });
+    issues.push({ type: 'error', msg: `句首应大写：<b>"${escapeHtml(trimmed[0].toUpperCase() + trimmed.slice(1, Math.min(20, trimmed.length)))}..."</b>`, rule: '首字母大写' });
   }
 
   // 2. A vs An
   const aAnRe = /\ba\s+([aeiou]|hour|honest|heir|honor)/gi;
   let m;
   while ((m = aAnRe.exec(trimmed)) !== null) {
-    issues.push({ type: 'error', msg: `<b>"a ${m[1]}"</b> 应改为 <b>"<span class="gfix">an ${m[1]}</span>"</b> — 元音音素前用 an`, rule: 'a / an' });
+    issues.push({ type: 'error', msg: `<b>"a ${escapeHtml(m[1])}"</b> 应改为 <b>"<span class="gfix">an ${escapeHtml(m[1])}</span>"</b> — 元音音素前用 an`, rule: 'a / an' });
   }
   const anAR = /\ban\s+([a-z]+)/gi;
   while ((m = anAR.exec(trimmed)) !== null) {
     if (/^[aeiou]/i.test(m[1])) continue;
     if (/^(hour|honest|heir|honor|herb)$/i.test(m[1])) continue;
-    issues.push({ type: 'error', msg: `<b>"an ${m[1]}"</b> 应改为 <b>"<span class="gfix">a ${m[1]}</span>"</b> — 辅音音素前用 a`, rule: 'a / an' });
+    issues.push({ type: 'error', msg: `<b>"an ${escapeHtml(m[1])}"</b> 应改为 <b>"<span class="gfix">a ${escapeHtml(m[1])}</span>"</b> — 辅音音素前用 a`, rule: 'a / an' });
   }
 
   // 3. Common confusions
@@ -1678,7 +1686,7 @@ function analyzeGrammar(text) {
     while ((m = svRe.exec(trimmed)) !== null) {
       const verb = m[2].toLowerCase();
       const correct = verb === 'have' ? 'has' : verb === 'do' ? 'does' : verb === 'go' ? 'goes' : verb + 's';
-      issues.push({ type: 'warn', msg: `<b>"${m[0]}"</b> — 第三人称单数可能需要加 -s/-es：<b>"<span class="gfix">${m[1]} ${correct}</span>"</b>`, rule: '主谓一致' });
+      issues.push({ type: 'warn', msg: `<b>"${escapeHtml(m[0])}"</b> — 第三人称单数可能需要加 -s/-es：<b>"<span class="gfix">${escapeHtml(m[1])} ${correct}</span>"</b>`, rule: '主谓一致' });
     }
   }
 
@@ -2083,8 +2091,11 @@ async function analyzeWeakAreas() {
   const prompt = buildAnalysisPrompt(summary);
 
   try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
     const resp = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
+      signal: controller.signal,
       headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
       body: JSON.stringify({
         model: 'deepseek-chat',
@@ -2093,6 +2104,7 @@ async function analyzeWeakAreas() {
         max_tokens: 800
       })
     });
+    clearTimeout(timeout);
 
     if (!resp.ok) {
       if (resp.status === 401) {
@@ -2336,7 +2348,7 @@ function showReviewItem(index) {
     fromError: item.fromError,
     errorId: item.sourceErrorId
   };
-  direction = 'cn2en';
+  direction = item.direction || 'cn2en';
   document.getElementById('comparison').classList.remove('show');
   document.getElementById('aiPanel').classList.remove('show');
   document.getElementById('grammarPanel').classList.remove('show');
@@ -2410,9 +2422,9 @@ function extractVocabFromAI(corrections, sourceText, category, date) {
 function extractVocabFromMismatch(userTokens, userMatch, refTokens, refMatch, sourceText, category, date) {
   // Find user tokens that didn't match (false) and their corresponding ref tokens
   for (let i = 0; i < userTokens.length; i++) {
-    if (!userMatch[i]) {
+    if (userMatch[i] < 0) {
       // Find the closest ref token that was marked as "miss" (unmatched reference)
-      const missIdx = refMatch.findIndex((m, j) => !m && refTokens[j] && refTokens[j].length > 1);
+      const missIdx = refMatch.findIndex((m, j) => m < 0 && refTokens[j] && refTokens[j].length > 1);
       if (missIdx >= 0) {
         addVocabEntry(refTokens[missIdx], userTokens[i], '词义偏差',
           sourceText, sourceText, category, date, 'word-mismatch');
@@ -2477,12 +2489,15 @@ function rebuildVocab() {
 
 // ========== STATS ==========
 function loadStats() {
-  const stored = localStorage.getItem(STORAGE_KEY_STATS);
-  if (stored) {
-    try {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY_STATS);
+    if (stored) {
       stats = { ...defaultStats(), ...JSON.parse(stored) };
-    } catch (e) { stats = defaultStats(); }
-  } else {
+    } else {
+      stats = defaultStats();
+    }
+  } catch (e) {
+    console.error('loadStats error:', e);
     stats = defaultStats();
   }
 }
